@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Diário de Obra — Registros</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#161f2a">
+<style>
+  :root{
+    --ink:#161f2a;
+    --ink-2:#212d3d;
+    --paper:#f3f1ec;
+    --paper-2:#e7e3d9;
+    --line:#c9c2b2;
+    --safety:#e0592c;
+    --safety-dark:#b8451f;
+    --blue:#2e6da4;
+    --amber:#c98a1f;
+    --green:#2f7d4f;
+    --red:#b3392c;
+    --mono: "SF Mono", "Consolas", "Menlo", monospace;
+    --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; background:var(--ink); font-family:var(--sans); color:var(--ink);}
+  body{ padding-bottom:74px; }
+  input,select,textarea,button{ font-family:inherit; }
+
+  /* Header */
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:16px 16px 14px;
+    position:sticky; top:0; z-index:20;
+    border-bottom:3px solid var(--safety);
+  }
+  .topbar .brand{
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .topbar .brand .tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--safety);
+    border:1px solid var(--safety); padding:1px 6px; border-radius:2px;
+  }
+  .topbar h1{ font-size:18px; margin:2px 0 0; font-weight:700; letter-spacing:.01em;}
+  .topbar .sub{ font-size:12px; color:#9fabbb; margin-top:2px; font-family:var(--mono);}
+
+  /* Tabs bottom nav */
+  .tabbar{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    display:flex; background:var(--ink); border-top:1px solid #2a3849;
+  }
+  .tabbar button{
+    flex:1; background:none; border:none; color:#8b98a9; padding:10px 4px 8px;
+    font-size:11px; letter-spacing:.03em; display:flex; flex-direction:column; align-items:center; gap:3px;
+  }
+  .tabbar button .ic{ font-size:18px; line-height:1;}
+  .tabbar button.active{ color:var(--paper);}
+  .tabbar button.active .ic{ color:var(--safety);}
+  .tabbar .badge{
+    position:absolute; top:2px; right:20%; background:var(--safety); color:white;
+    font-size:10px; font-family:var(--mono); border-radius:8px; padding:0 5px; min-width:15px;
+  }
+
+  .view{ display:none; padding:14px 14px 20px; max-width:640px; margin:0 auto;}
+  .view.active{ display:block; }
+
+  /* Section labels */
+  .field{ margin-bottom:14px; }
+  .field label{
+    display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-2); font-weight:700; margin-bottom:5px;
+  }
+  .field .hint{ font-size:11px; color:#7a7362; margin-top:4px; font-family:var(--mono);}
+  input[type=text], input[type=date], select, textarea{
+    width:100%; padding:10px 11px; border:1.5px solid var(--line); border-radius:4px;
+    background:#fff; font-size:15px; color:var(--ink);
+  }
+  textarea{ resize:vertical; min-height:56px;}
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--safety); outline-offset:0; border-color:var(--safety);}
+
+  .row2{ display:flex; gap:10px;}
+  .row2 > div{ flex:1; min-width:0;}
+
+  fieldset{ border:1.5px solid var(--line); border-radius:6px; padding:12px; margin:0 0 14px; background:#faf8f3;}
+  fieldset > legend{
+    font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-weight:700;
+    padding:0 6px; background:var(--paper); color:var(--safety-dark);
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:11px 16px; border-radius:5px; border:1.5px solid var(--ink); background:var(--ink); color:#fff;
+    font-weight:700; font-size:14px; cursor:pointer; width:100%;
+  }
+  .btn.secondary{ background:#fff; color:var(--ink);}
+  .btn.ghost{ background:transparent; color:var(--ink); border-color:var(--line);}
+  .btn.danger{ background:var(--red); border-color:var(--red);}
+  .btn.small{ width:auto; padding:7px 12px; font-size:12px;}
+  .btn:disabled{ opacity:.5;}
+
+  .photo-slot{
+    border:2px dashed var(--line); border-radius:6px; background:#fff;
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px;
+    height:150px; overflow:hidden; position:relative; color:#8a8471;
+  }
+  .photo-slot img, .photo-slot canvas{ width:100%; height:100%; object-fit:cover; }
+  .photo-slot.filled{ border-style:solid; border-color:var(--green);}
+  .photo-slot .slot-tag{
+    position:absolute; top:5px; left:5px; background:rgba(22,31,42,.82); color:#fff;
+    font-family:var(--mono); font-size:10px; padding:2px 6px; border-radius:3px; letter-spacing:.05em;
+  }
+  .photo-slot .retake{
+    position:absolute; bottom:5px; right:5px; background:rgba(22,31,42,.82); color:#fff;
+    font-size:11px; padding:4px 8px; border-radius:3px; border:none;
+  }
+  .photo-pair{ display:flex; gap:10px; }
+  .photo-pair > div{ flex:1; min-width:0; }
+  .photo-pair .cap{ font-family:var(--mono); font-size:10.5px; color:#7a7362; text-align:center; margin-top:4px;}
+
+  /* Annotation overlay */
+  .annot-overlay{
+    position:fixed; inset:0; background:#0d1319; z-index:100; display:flex; flex-direction:column;
+  }
+  .annot-overlay .aheader{
+    color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:12px; border-bottom:1px solid #2a3849;
+  }
+  .annot-overlay .acanvas-wrap{ flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none;}
+  .annot-overlay canvas{ max-width:100%; max-height:100%; touch-action:none; }
+  .annot-overlay .afooter{ padding:12px 14px 16px; display:flex; gap:10px; background:#0d1319;}
+  .annot-overlay .afooter .btn{ margin:0;}
+  .annot-hint{ color:#9fabbb; font-size:11.5px; text-align:center; padding:6px 14px; font-family:var(--mono);}
+
+  /* Status chips */
+  .chip{ display:inline-block; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; font-family:var(--mono); letter-spacing:.02em;}
+  .chip.pendente{ background:#f6e6d0; color:var(--amber);}
+  .chip.andamento{ background:#dbe7f3; color:var(--blue);}
+  .chip.concluido{ background:#dcefe1; color:var(--green);}
+
+  select#f-status, select#status{ }
+
+  /* Records list */
+  .rec-card{
+    background:#fff; border:1.5px solid var(--line); border-radius:6px; margin-bottom:10px; overflow:hidden;
+  }
+  .rec-card .rc-top{ display:flex; gap:0;}
+  .rec-card .rc-thumbs{ display:flex; width:88px; flex-shrink:0;}
+  .rec-card .rc-thumbs img{ width:44px; height:88px; object-fit:cover; display:block;}
+  .rec-card .rc-body{ flex:1; padding:9px 11px; min-width:0;}
+  .rec-card .rc-title{ font-weight:700; font-size:14px; display:flex; justify-content:space-between; gap:6px;}
+  .rec-card .rc-meta{ font-family:var(--mono); font-size:11px; color:#5c5647; margin-top:3px; line-height:1.5;}
+  .rec-card .rc-meta b{ color:var(--ink);}
+
+  .filter-toggle{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .filter-panel{ background:#fff; border:1.5px solid var(--line); border-radius:6px; padding:12px; margin-bottom:14px; display:none;}
+  .filter-panel.open{ display:block; }
+  .filter-panel .field{ margin-bottom:10px;}
+  .count-line{ font-family:var(--mono); font-size:11.5px; color:#5c5647; margin-bottom:8px;}
+
+  .empty{ text-align:center; padding:40px 20px; color:#8a8471; }
+  .empty .ic{ font-size:34px; display:block; margin-bottom:8px;}
+
+  /* Pendencias */
+  .pend-group h3{
+    font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-2);
+    border-bottom:2px solid var(--safety); padding-bottom:6px; margin:20px 0 10px;
+  }
+  .pend-item{ background:#fff; border:1.5px solid var(--line); border-left:4px solid var(--amber); border-radius:5px; padding:10px 11px; margin-bottom:8px;}
+  .pend-item.late{ border-left-color:var(--red);}
+  .pend-item .pi-top{ display:flex; justify-content:space-between; gap:8px; font-size:13.5px; font-weight:700;}
+  .pend-item .pi-meta{ font-family:var(--mono); font-size:11px; color:#5c5647; margin:4px 0 8px;}
+  .pend-item .pi-date{ font-weight:700;}
+  .pend-item.late .pi-date{ color:var(--red);}
+
+  /* Detail modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(13,19,25,.72); z-index:90;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .modal-sheet{
+    background:var(--paper); width:100%; max-width:640px; max-height:92vh; overflow-y:auto;
+    border-radius:14px 14px 0 0; padding:16px 16px 24px;
+  }
+  .modal-sheet .msheet-handle{ width:36px; height:4px; background:var(--line); border-radius:3px; margin:0 auto 14px;}
+  .modal-sheet h2{ margin:0 0 4px; font-size:18px;}
+  .modal-photos{ display:flex; gap:8px; margin:12px 0;}
+  .modal-photos img{ width:50%; border-radius:6px; border:1px solid var(--line); object-fit:cover; height:180px;}
+  .detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin:14px 0; font-size:13px;}
+  .detail-grid .dt{ font-family:var(--mono); font-size:10.5px; text-transform:uppercase; color:#8a8471; letter-spacing:.05em;}
+  .detail-grid .dd{ font-weight:600; margin-top:1px;}
+  .detail-note{ background:#fff; border:1.5px solid var(--line); border-radius:6px; padding:10px 11px; font-size:13.5px; margin-bottom:14px; white-space:pre-wrap;}
+  .modal-actions{ display:flex; gap:8px; margin-top:6px;}
+  .close-x{ position:absolute; top:14px; right:14px; background:none; border:none; font-size:20px; color:#5c5647;}
+
+  .toast{
+    position:fixed; bottom:84px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:24px; font-size:13px;
+    z-index:200; box-shadow:0 4px 14px rgba(0,0,0,.3); opacity:0; transition:opacity .25s;
+  }
+  .toast.show{ opacity:1; }
+
+  h2.section-h{ font-size:15px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-2); margin:0 0 12px; border-left:4px solid var(--safety); padding-left:9px;}
+
+  /* Image zoom viewer */
+  .img-viewer{
+    position:fixed; inset:0; background:rgba(8,11,15,.95); z-index:150;
+    display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none;
+  }
+  .img-viewer img{ max-width:100%; max-height:100%; will-change:transform; user-select:none; -webkit-user-drag:none;}
+  .img-viewer .iv-close{
+    position:absolute; top:14px; right:14px; z-index:151; background:rgba(255,255,255,.12);
+    border:none; color:#fff; font-size:20px; width:38px; height:38px; border-radius:50%;
+  }
+  .img-viewer .iv-hint{
+    position:absolute; bottom:18px; left:0; right:0; text-align:center; color:#8b98a9;
+    font-size:11px; font-family:var(--mono); letter-spacing:.03em;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="tag">DIÁRIO DE OBRA</span></div>
+  <h1 id="app-title">Registros de Inspeção</h1>
+  <div class="sub" id="app-sub">carregando…</div>
+</div>
+
+<!-- ====== NOVO REGISTRO ====== -->
+<div class="view" id="view-novo">
+  <div id="edit-banner" style="display:none; background:var(--safety); color:#fff; padding:9px 12px; border-radius:5px; margin-bottom:14px; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
+    <span id="edit-banner-text">Editando registro</span>
+    <button onclick="cancelarEdicao()" style="background:rgba(255,255,255,.25); border:none; color:#fff; padding:5px 10px; border-radius:4px; font-size:12px; font-weight:700;">Cancelar</button>
+  </div>
+  <h2 class="section-h">Fotos do local</h2>
+  <div class="photo-pair">
+    <div>
+      <div class="photo-slot" id="slot-longe" onclick="triggerCapture('longe')">
+        <div class="slot-tag">GERAL</div>
+        <span id="slot-longe-placeholder">📷<br>Foto de longe</span>
+      </div>
+      <div class="cap">Entorno / referência</div>
+    </div>
+    <div>
+      <div class="photo-slot" id="slot-perto" onclick="triggerCapture('perto')">
+        <div class="slot-tag">CLOSE</div>
+        <span id="slot-perto-placeholder">📷<br>Foto de perto</span>
+      </div>
+      <div class="cap">Ponto marcado</div>
+    </div>
+  </div>
+  <input type="file" accept="image/*" id="file-longe" style="display:none">
+  <input type="file" accept="image/*" id="file-perto" style="display:none">
+
+  <fieldset>
+    <legend>Localização</legend>
+    <div class="row2">
+      <div class="field"><label>Bloco</label><input type="text" id="bloco" placeholder="Ex: Torre A"></div>
+      <div class="field"><label>Pavimento</label><input type="text" id="pavimento" placeholder="Ex: 12"></div>
+      <div class="field"><label>Nº Apto</label><input type="text" id="apto" placeholder="Ex: 302"></div>
+    </div>
+    <div class="field"><label>Categoria</label><input type="text" id="categoria" placeholder="Ex: Elétrica, Hidráulica, Acabamento…"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Status e prazos</legend>
+    <div class="field"><label>Status</label>
+      <select id="status">
+        <option value="Pendente">Pendente</option>
+        <option value="Em Andamento">Em Andamento</option>
+        <option value="Concluído">Concluído</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Data início prevista</label><input type="date" id="data-inicio"></div>
+      <div class="field"><label>Data término prevista</label><input type="date" id="data-termino"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Necessário para andamento</legend>
+    <div class="field"><label>Equipe / material necessário</label>
+      <textarea id="equipe-material" placeholder="Ex: 2 eletricistas, cabo PP 3x2,5mm, disjuntor 32A…"></textarea>
+    </div>
+    <div class="field"><label>Material disponível na obra?</label>
+      <select id="material-disponivel" onchange="toggleEntrega()">
+        <option value="sim">Sim, já está na obra</option>
+        <option value="nao">Não, precisa pedir</option>
+      </select>
+    </div>
+    <div class="field" id="field-entrega" style="display:none;">
+      <label>Data prevista de entrega do material</label>
+      <input type="date" id="data-entrega">
+    </div>
+  </fieldset>
+
+  <div class="field"><label>Observações (opcional)</label><textarea id="obs" placeholder="Detalhes adicionais…"></textarea></div>
+
+  <button class="btn" id="btn-salvar" onclick="salvarRegistro()">💾 Salvar registro</button>
+  <div id="novo-erro" style="color:var(--red); font-size:12.5px; margin-top:8px; text-align:center;"></div>
+</div>
+
+<!-- ====== REGISTROS / BUSCA ====== -->
+<div class="view" id="view-lista">
+  <h2 class="section-h">Registros</h2>
+
+  <div style="display:flex; gap:8px; margin-bottom:14px;">
+    <button class="btn secondary small" style="flex:1; width:auto;" onclick="exportarBackup()">⬇️ Exportar backup</button>
+    <button class="btn secondary small" style="flex:1; width:auto;" onclick="document.getElementById('file-import-backup').click()">⬆️ Importar backup</button>
+  </div>
+  <input type="file" accept="application/json" id="file-import-backup" style="display:none">
+
+  <div class="filter-toggle">
+    <input type="text" id="busca-livre" placeholder="Buscar por bloco, categoria…" style="flex:1; margin-right:8px;">
+    <button class="btn secondary small" onclick="toggleFiltros()">Filtros ▾</button>
+  </div>
+  <div class="filter-panel" id="filter-panel">
+    <div class="row2">
+      <div class="field"><label>Bloco</label><input type="text" id="f-bloco" oninput="renderLista()"></div>
+      <div class="field"><label>Pavimento</label><input type="text" id="f-pavimento" oninput="renderLista()"></div>
+      <div class="field"><label>Apto</label><input type="text" id="f-apto" oninput="renderLista()"></div>
+    </div>
+    <div class="field"><label>Categoria</label><input type="text" id="f-categoria" oninput="renderLista()"></div>
+    <div class="field"><label>Status</label>
+      <select id="f-status" onchange="renderLista()">
+        <option value="">Todos</option>
+        <option value="Pendente">Pendente</option>
+        <option value="Em Andamento">Em Andamento</option>
+        <option value="Concluído">Concluído</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Início de (data)</label><input type="date" id="f-inicio-de" onchange="renderLista()"></div>
+      <div class="field"><label>Início até (data)</label><input type="date" id="f-inicio-ate" onchange="renderLista()"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Término de (data)</label><input type="date" id="f-termino-de" onchange="renderLista()"></div>
+      <div class="field"><label>Término até (data)</label><input type="date" id="f-termino-ate" onchange="renderLista()"></div>
+    </div>
+    <button class="btn ghost small" onclick="limparFiltros()">Limpar filtros</button>
+  </div>
+  <div class="count-line" id="count-line"></div>
+  <div id="lista-container"></div>
+</div>
+
+<!-- ====== PENDÊNCIAS ====== -->
+<div class="view" id="view-pendencias">
+  <h2 class="section-h">Pendências de confirmação</h2>
+  <div class="pend-group">
+    <h3>Início não confirmado</h3>
+    <div id="pend-inicio"></div>
+  </div>
+  <div class="pend-group">
+    <h3>Conclusão não confirmada</h3>
+    <div id="pend-termino"></div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <button class="active" id="tab-novo" onclick="showView('novo')"><span class="ic">＋</span>Novo</button>
+  <button id="tab-lista" onclick="showView('lista')" style="position:relative;"><span class="ic">🔍</span>Registros</button>
+  <button id="tab-pendencias" onclick="showView('pendencias')" style="position:relative;"><span class="ic">⏰</span>Pendências<span class="badge" id="pend-badge" style="display:none;"></span></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DB (IndexedDB) ===================== */
+let db;
+const DB_NAME = 'diarioObraDB', STORE = 'registros';
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e=>{
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains(STORE)){
+        d.createObjectStore(STORE, {keyPath:'id'});
+      }
+    };
+    req.onsuccess = e=>{ db = e.target.result; resolve(db); };
+    req.onerror = e=> reject(e);
+  });
+}
+function dbAll(){
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(STORE,'readonly');
+    const st = tx.objectStore(STORE);
+    const req = st.getAll();
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = e=> reject(e);
+  });
+}
+function dbPut(rec){
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(rec);
+    tx.oncomplete = ()=> resolve();
+    tx.onerror = e=> reject(e);
+  });
+}
+
+let registros = [];
+
+/* ===================== Navegação ===================== */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const titles = {novo:['Novo Registro','tire as duas fotos e preencha os dados'], lista:['Registros','busque e filtre inspeções salvas'], pendencias:['Pendências','confirmações de início e conclusão']};
+  document.getElementById('app-title').textContent = titles[name][0];
+  document.getElementById('app-sub').textContent = titles[name][1];
+  if(name==='lista') renderLista();
+  if(name==='pendencias') renderPendencias();
+}
+
+/* ===================== Captura de fotos ===================== */
+let fotoLongeData = null, fotoPertoData = null;
+let annotState = { circles: [], drawing:false, cx:0, cy:0, r:0, baseImg:null };
+
+function triggerCapture(tipo){
+  document.getElementById('file-'+tipo).click();
+}
+document.getElementById('file-longe').addEventListener('change', e=> handleFile(e,'longe'));
+document.getElementById('file-perto').addEventListener('change', e=> handleFile(e,'perto'));
+
+function handleFile(e, tipo){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const dataUrl = ev.target.result;
+    if(tipo === 'longe'){
+      fotoLongeData = dataUrl;
+      renderSlot('longe', dataUrl);
+    } else {
+      // perto sempre passa pela tela de anotação
+      openAnnotator(dataUrl);
+    }
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function renderSlot(tipo, dataUrl){
+  const slot = document.getElementById('slot-'+tipo);
+  slot.classList.add('filled');
+  slot.innerHTML = `<div class="slot-tag">${tipo==='longe'?'GERAL':'CLOSE'}</div><img src="${dataUrl}"><button class="retake" onclick="event.stopPropagation(); triggerCapture('${tipo}')">Refazer</button>`;
+}
+
+/* ---- Anotação (círculo) sobre a foto de perto ---- */
+function openAnnotator(dataUrl){
+  const overlay = document.createElement('div');
+  overlay.className = 'annot-overlay';
+  overlay.id = 'annot-overlay';
+  overlay.innerHTML = `
+    <div class="aheader"><span>MARCAR PONTO — toque e arraste para desenhar o círculo</span><span></span></div>
+    <div class="annot-hint">Arraste no ponto que precisa ser sinalizado. Toque em "Desfazer" se errar.</div>
+    <div class="acanvas-wrap"><canvas id="annot-canvas"></canvas></div>
+    <div class="afooter">
+      <button class="btn ghost" style="flex:1" onclick="undoCircle()">↺ Desfazer</button>
+      <button class="btn secondary" style="flex:1" onclick="closeAnnotator(true)">Cancelar</button>
+      <button class="btn" style="flex:1" onclick="closeAnnotator(false)">✓ Usar foto</button>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const img = new Image();
+  img.onload = ()=>{
+    const canvas = document.getElementById('annot-canvas');
+    // limita resolução de trabalho pra performance, mantendo proporção
+    const maxDim = 1400;
+    let w = img.width, h = img.height;
+    if(w > maxDim || h > maxDim){
+      const scale = maxDim / Math.max(w,h);
+      w = Math.round(w*scale); h = Math.round(h*scale);
+    }
+    canvas.width = w; canvas.height = h;
+    annotState = { circles: [], drawing:false, cx:0, cy:0, r:0, baseImg:img, canvasW:w, canvasH:h };
+    drawAnnot();
+    setupAnnotEvents(canvas);
+  };
+  img.src = dataUrl;
+}
+
+function setupAnnotEvents(canvas){
+  function getPos(evt){
+    const rect = canvas.getBoundingClientRect();
+    const point = evt.touches ? evt.touches[0] : evt;
+    const x = (point.clientX - rect.left) * (canvas.width/rect.width);
+    const y = (point.clientY - rect.top) * (canvas.height/rect.height);
+    return {x,y};
+  }
+  function start(evt){
+    evt.preventDefault();
+    const p = getPos(evt);
+    annotState.drawing = true;
+    annotState.cx = p.x; annotState.cy = p.y; annotState.r = 0;
+    drawAnnot();
+  }
+  function move(evt){
+    if(!annotState.drawing) return;
+    evt.preventDefault();
+    const p = getPos(evt);
+    const dx = p.x - annotState.cx, dy = p.y - annotState.cy;
+    annotState.r = Math.sqrt(dx*dx+dy*dy);
+    drawAnnot();
+  }
+  function end(evt){
+    if(!annotState.drawing) return;
+    annotState.drawing = false;
+    if(annotState.r > 8){
+      annotState.circles.push({x:annotState.cx, y:annotState.cy, r:annotState.r});
+    }
+    annotState.r = 0;
+    drawAnnot();
+  }
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  canvas.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, {passive:false});
+  canvas.addEventListener('touchmove', move, {passive:false});
+  canvas.addEventListener('touchend', end, {passive:false});
+}
+
+function drawAnnot(){
+  const canvas = document.getElementById('annot-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(annotState.baseImg, 0,0, canvas.width, canvas.height);
+  const allCircles = [...annotState.circles];
+  if(annotState.drawing && annotState.r > 0) allCircles.push({x:annotState.cx,y:annotState.cy,r:annotState.r});
+  ctx.lineWidth = Math.max(4, canvas.width*0.006);
+  ctx.strokeStyle = '#ff4d1c';
+  allCircles.forEach(c=>{
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI*2);
+    ctx.stroke();
+  });
+}
+function undoCircle(){
+  annotState.circles.pop();
+  drawAnnot();
+}
+function closeAnnotator(cancelled){
+  const overlay = document.getElementById('annot-overlay');
+  if(!cancelled){
+    const canvas = document.getElementById('annot-canvas');
+    fotoPertoData = canvas.toDataURL('image/jpeg', 0.85);
+    renderSlot('perto', fotoPertoData);
+  }
+  overlay.remove();
+}
+
+/* ===================== Salvar registro ===================== */
+function toggleEntrega(){
+  document.getElementById('field-entrega').style.display =
+    document.getElementById('material-disponivel').value === 'nao' ? 'block' : 'none';
+}
+
+let editingId = null;
+
+async function salvarRegistro(){
+  const erroEl = document.getElementById('novo-erro');
+  erroEl.textContent = '';
+  if(!fotoLongeData || !fotoPertoData){
+    erroEl.textContent = 'É necessário tirar as duas fotos (de longe e de perto).';
+    return;
+  }
+  const bloco = document.getElementById('bloco').value.trim();
+  const categoria = document.getElementById('categoria').value.trim();
+  if(!bloco || !categoria){
+    erroEl.textContent = 'Preencha ao menos Bloco e Categoria.';
+    return;
+  }
+
+  if(editingId){
+    const r = registros.find(x=>x.id===editingId);
+    r.fotoLonge = fotoLongeData;
+    r.fotoPerto = fotoPertoData;
+    r.bloco = bloco;
+    r.pavimento = document.getElementById('pavimento').value.trim();
+    r.apto = document.getElementById('apto').value.trim();
+    r.categoria = categoria;
+    r.status = document.getElementById('status').value;
+    r.dataInicio = document.getElementById('data-inicio').value;
+    r.dataTermino = document.getElementById('data-termino').value;
+    r.equipeMaterial = document.getElementById('equipe-material').value.trim();
+    r.materialDisponivel = document.getElementById('material-disponivel').value;
+    r.dataEntrega = document.getElementById('data-entrega').value;
+    r.obs = document.getElementById('obs').value.trim();
+    await dbPut(r);
+    showToast('Registro atualizado ✓');
+    cancelarEdicao();
+    showView('lista');
+    atualizarBadgePendencias();
+    return;
+  }
+
+  const rec = {
+    id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    fotoLonge: fotoLongeData,
+    fotoPerto: fotoPertoData,
+    bloco,
+    pavimento: document.getElementById('pavimento').value.trim(),
+    apto: document.getElementById('apto').value.trim(),
+    categoria,
+    status: document.getElementById('status').value,
+    dataInicio: document.getElementById('data-inicio').value,
+    dataTermino: document.getElementById('data-termino').value,
+    equipeMaterial: document.getElementById('equipe-material').value.trim(),
+    materialDisponivel: document.getElementById('material-disponivel').value,
+    dataEntrega: document.getElementById('data-entrega').value,
+    obs: document.getElementById('obs').value.trim(),
+    confirmadoInicio: false,
+    confirmadoTermino: false,
+    dataInicioReal: '',
+    dataTerminoReal: '',
+    criadoEm: new Date().toISOString()
+  };
+  await dbPut(rec);
+  registros.push(rec);
+  showToast('Registro salvo ✓');
+  limparFormNovo();
+  atualizarBadgePendencias();
+}
+
+function abrirEdicao(id){
+  const r = registros.find(x=>x.id===id);
+  if(!r) return;
+  const overlay = document.getElementById('detail-overlay');
+  if(overlay) overlay.remove();
+
+  editingId = id;
+  fotoLongeData = r.fotoLonge;
+  fotoPertoData = r.fotoPerto;
+  renderSlot('longe', r.fotoLonge);
+  renderSlot('perto', r.fotoPerto);
+
+  document.getElementById('bloco').value = r.bloco || '';
+  document.getElementById('pavimento').value = r.pavimento || '';
+  document.getElementById('apto').value = r.apto || '';
+  document.getElementById('categoria').value = r.categoria || '';
+  document.getElementById('status').value = r.status || 'Pendente';
+  document.getElementById('data-inicio').value = r.dataInicio || '';
+  document.getElementById('data-termino').value = r.dataTermino || '';
+  document.getElementById('equipe-material').value = r.equipeMaterial || '';
+  document.getElementById('material-disponivel').value = r.materialDisponivel || 'sim';
+  document.getElementById('data-entrega').value = r.dataEntrega || '';
+  document.getElementById('obs').value = r.obs || '';
+  toggleEntrega();
+
+  document.getElementById('edit-banner').style.display = 'flex';
+  document.getElementById('edit-banner-text').textContent = `Editando: ${r.bloco || ''}${r.pavimento? ' · Pav. '+r.pavimento:''}`;
+  document.getElementById('btn-salvar').textContent = '💾 Salvar alterações';
+  showView('novo');
+}
+
+function cancelarEdicao(){
+  editingId = null;
+  document.getElementById('edit-banner').style.display = 'none';
+  document.getElementById('btn-salvar').textContent = '💾 Salvar registro';
+  limparFormNovo();
+}
+
+function limparFormNovo(){
+  fotoLongeData = null; fotoPertoData = null;
+  document.getElementById('slot-longe').classList.remove('filled');
+  document.getElementById('slot-longe').innerHTML = '<div class="slot-tag">GERAL</div><span>📷<br>Foto de longe</span>';
+  document.getElementById('slot-perto').classList.remove('filled');
+  document.getElementById('slot-perto').innerHTML = '<div class="slot-tag">CLOSE</div><span>📷<br>Foto de perto</span>';
+  ['bloco','pavimento','apto','categoria','data-inicio','data-termino','equipe-material','data-entrega','obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('status').value = 'Pendente';
+  document.getElementById('material-disponivel').value = 'sim';
+  toggleEntrega();
+}
+
+/* ===================== Lista / filtros ===================== */
+function toggleFiltros(){
+  document.getElementById('filter-panel').classList.toggle('open');
+}
+function limparFiltros(){
+  ['f-bloco','f-pavimento','f-apto','f-categoria','f-status','f-inicio-de','f-inicio-ate','f-termino-de','f-termino-ate'].forEach(id=>document.getElementById(id).value='');
+  renderLista();
+}
+document.getElementById('busca-livre').addEventListener('input', renderLista);
+
+function statusClass(s){
+  if(s==='Pendente') return 'pendente';
+  if(s==='Em Andamento') return 'andamento';
+  return 'concluido';
+}
+
+function renderLista(){
+  const busca = document.getElementById('busca-livre').value.trim().toLowerCase();
+  const fBloco = document.getElementById('f-bloco').value.trim().toLowerCase();
+  const fPav = document.getElementById('f-pavimento').value.trim().toLowerCase();
+  const fApto = document.getElementById('f-apto').value.trim().toLowerCase();
+  const fCat = document.getElementById('f-categoria').value.trim().toLowerCase();
+  const fStatus = document.getElementById('f-status').value;
+  const fInicioDe = document.getElementById('f-inicio-de').value;
+  const fInicioAte = document.getElementById('f-inicio-ate').value;
+  const fTerminoDe = document.getElementById('f-termino-de').value;
+  const fTerminoAte = document.getElementById('f-termino-ate').value;
+
+  let out = registros.filter(r=>{
+    if(fBloco && !r.bloco.toLowerCase().includes(fBloco)) return false;
+    if(fPav && !r.pavimento.toLowerCase().includes(fPav)) return false;
+    if(fApto && !(r.apto||'').toLowerCase().includes(fApto)) return false;
+    if(fCat && !r.categoria.toLowerCase().includes(fCat)) return false;
+    if(fStatus && r.status !== fStatus) return false;
+    if(fInicioDe && (!r.dataInicio || r.dataInicio < fInicioDe)) return false;
+    if(fInicioAte && (!r.dataInicio || r.dataInicio > fInicioAte)) return false;
+    if(fTerminoDe && (!r.dataTermino || r.dataTermino < fTerminoDe)) return false;
+    if(fTerminoAte && (!r.dataTermino || r.dataTermino > fTerminoAte)) return false;
+    if(busca){
+      const blob = `${r.bloco} ${r.pavimento} ${r.apto||''} ${r.categoria} ${r.equipeMaterial} ${r.obs}`.toLowerCase();
+      if(!blob.includes(busca)) return false;
+    }
+    return true;
+  }).sort((a,b)=> b.criadoEm.localeCompare(a.criadoEm));
+
+  document.getElementById('count-line').textContent = `${out.length} registro(s) encontrado(s)`;
+  const cont = document.getElementById('lista-container');
+  if(out.length === 0){
+    cont.innerHTML = `<div class="empty"><span class="ic">🗂️</span>Nenhum registro com esses filtros.</div>`;
+    return;
+  }
+  cont.innerHTML = out.map(r=>`
+    <div class="rec-card" onclick="abrirDetalhe('${r.id}')">
+      <div class="rc-top">
+        <div class="rc-thumbs"><img src="${r.fotoLonge}"><img src="${r.fotoPerto}"></div>
+        <div class="rc-body">
+          <div class="rc-title"><span>${escapeHtml(r.bloco)}${r.pavimento? ' · Pav. '+escapeHtml(r.pavimento):''}${r.apto? ' · Apto '+escapeHtml(r.apto):''}</span><span class="chip ${statusClass(r.status)}">${r.status}</span></div>
+          <div class="rc-meta">
+            <b>${escapeHtml(r.categoria)}</b><br>
+            Início: ${fmtData(r.dataInicio)} &nbsp;•&nbsp; Término: ${fmtData(r.dataTermino)}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function fmtData(iso){
+  if(!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ===================== Detalhe (modal) ===================== */
+function abrirDetalhe(id){
+  const r = registros.find(x=>x.id===id);
+  if(!r) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'detail-overlay';
+  overlay.onclick = e=>{ if(e.target===overlay) overlay.remove(); };
+  const materialTxt = r.materialDisponivel==='sim' ? 'Disponível na obra' : `Pedido — entrega prevista ${fmtData(r.dataEntrega)}`;
+  overlay.innerHTML = `
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="msheet-handle"></div>
+      <button class="close-x" onclick="document.getElementById('detail-overlay').remove()">✕</button>
+      <h2>${escapeHtml(r.bloco)} ${r.pavimento? '· Pav. '+escapeHtml(r.pavimento):''}${r.apto? ' · Apto '+escapeHtml(r.apto):''}</h2>
+      <span class="chip ${statusClass(r.status)}">${r.status}</span>
+      <div class="modal-photos">
+        <img src="${r.fotoLonge}" onclick="openImageViewer('${r.fotoLonge}')" style="cursor:zoom-in">
+        <img src="${r.fotoPerto}" onclick="openImageViewer('${r.fotoPerto}')" style="cursor:zoom-in">
+      </div>
+      <div class="detail-grid">
+        <div><div class="dt">Categoria</div><div class="dd">${escapeHtml(r.categoria)||'—'}</div></div>
+        <div><div class="dt">Material/Equipe</div><div class="dd">${materialTxt}</div></div>
+        <div><div class="dt">Início previsto</div><div class="dd">${fmtData(r.dataInicio)}</div></div>
+        <div><div class="dt">Término previsto</div><div class="dd">${fmtData(r.dataTermino)}</div></div>
+        <div><div class="dt">Início confirmado</div><div class="dd">${r.confirmadoInicio ? '✓ '+fmtData(r.dataInicioReal) : 'Não'}</div></div>
+        <div><div class="dt">Conclusão confirmada</div><div class="dd">${r.confirmadoTermino ? '✓ '+fmtData(r.dataTerminoReal) : 'Não'}</div></div>
+      </div>
+      ${r.equipeMaterial ? `<div class="detail-note"><b>Necessário p/ andamento:</b><br>${escapeHtml(r.equipeMaterial)}</div>` : ''}
+      ${r.obs ? `<div class="detail-note"><b>Observações:</b><br>${escapeHtml(r.obs)}</div>` : ''}
+      <div class="modal-actions">
+        <button class="btn secondary" style="flex:1" onclick="abrirEdicao('${r.id}')">✏️ Editar</button>
+        <button class="btn secondary" style="flex:1" onclick="mudarStatus('${r.id}')">Alterar status</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn danger" style="flex:1" onclick="excluirRegistro('${r.id}')">Excluir</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+async function mudarStatus(id){
+  const r = registros.find(x=>x.id===id);
+  const ordem = ['Pendente','Em Andamento','Concluído'];
+  const next = ordem[(ordem.indexOf(r.status)+1) % ordem.length];
+  r.status = next;
+  await dbPut(r);
+  document.getElementById('detail-overlay').remove();
+  showToast('Status atualizado: '+next);
+  renderLista(); atualizarBadgePendencias();
+}
+
+async function excluirRegistro(id){
+  if(!confirm('Excluir este registro permanentemente?')) return;
+  const tx = db.transaction(STORE,'readwrite');
+  tx.objectStore(STORE).delete(id);
+  tx.oncomplete = ()=>{
+    registros = registros.filter(r=>r.id!==id);
+    document.getElementById('detail-overlay').remove();
+    showToast('Registro excluído');
+    renderLista(); renderPendencias(); atualizarBadgePendencias();
+  };
+}
+
+/* ===================== Pendências ===================== */
+function hojeISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function getPendenciasInicio(){
+  const hoje = hojeISO();
+  return registros.filter(r=> r.dataInicio && r.dataInicio <= hoje && !r.confirmadoInicio && r.status !== 'Concluído');
+}
+function getPendenciasTermino(){
+  const hoje = hojeISO();
+  return registros.filter(r=> r.dataTermino && r.dataTermino <= hoje && !r.confirmadoTermino);
+}
+
+function renderPendencias(){
+  const hoje = hojeISO();
+  const pi = getPendenciasInicio().sort((a,b)=>a.dataInicio.localeCompare(b.dataInicio));
+  const pt = getPendenciasTermino().sort((a,b)=>a.dataTermino.localeCompare(b.dataTermino));
+
+  const elI = document.getElementById('pend-inicio');
+  elI.innerHTML = pi.length ? pi.map(r=>`
+    <div class="pend-item ${r.dataInicio < hoje ? 'late':''}">
+      <div class="pi-top"><span>${escapeHtml(r.bloco)} ${r.pavimento?'· Pav. '+escapeHtml(r.pavimento):''}</span><span class="chip ${statusClass(r.status)}">${r.status}</span></div>
+      <div class="pi-meta">${escapeHtml(r.categoria)} · Início previsto: <span class="pi-date">${fmtData(r.dataInicio)}</span>${r.dataInicio<hoje?' (atrasado)':''}</div>
+      <button class="btn small" onclick="confirmarInicio('${r.id}')">✓ Confirmar início</button>
+    </div>`).join('') : `<div class="empty" style="padding:16px;"><span class="ic">✅</span>Nada pendente de confirmação de início.</div>`;
+
+  const elT = document.getElementById('pend-termino');
+  elT.innerHTML = pt.length ? pt.map(r=>`
+    <div class="pend-item ${r.dataTermino < hoje ? 'late':''}">
+      <div class="pi-top"><span>${escapeHtml(r.bloco)} ${r.pavimento?'· Pav. '+escapeHtml(r.pavimento):''}</span><span class="chip ${statusClass(r.status)}">${r.status}</span></div>
+      <div class="pi-meta">${escapeHtml(r.categoria)} · Término previsto: <span class="pi-date">${fmtData(r.dataTermino)}</span>${r.dataTermino<hoje?' (atrasado)':''}</div>
+      <button class="btn small" onclick="confirmarTermino('${r.id}')">✓ Confirmar conclusão</button>
+    </div>`).join('') : `<div class="empty" style="padding:16px;"><span class="ic">✅</span>Nada pendente de confirmação de conclusão.</div>`;
+
+  atualizarBadgePendencias();
+}
+
+async function confirmarInicio(id){
+  const r = registros.find(x=>x.id===id);
+  const dataReal = prompt('Data real de início (AAAA-MM-DD):', hojeISO());
+  if(dataReal===null) return;
+  r.confirmadoInicio = true;
+  r.dataInicioReal = dataReal;
+  if(r.status === 'Pendente') r.status = 'Em Andamento';
+  await dbPut(r);
+  showToast('Início confirmado ✓');
+  renderPendencias();
+}
+async function confirmarTermino(id){
+  const r = registros.find(x=>x.id===id);
+  const dataReal = prompt('Data real de conclusão (AAAA-MM-DD):', hojeISO());
+  if(dataReal===null) return;
+  r.confirmadoTermino = true;
+  r.dataTerminoReal = dataReal;
+  r.status = 'Concluído';
+  await dbPut(r);
+  showToast('Conclusão confirmada ✓');
+  renderPendencias();
+}
+function atualizarBadgePendencias(){
+  const total = getPendenciasInicio().length + getPendenciasTermino().length;
+  const badge = document.getElementById('pend-badge');
+  if(total>0){ badge.style.display='inline-block'; badge.textContent = total; }
+  else { badge.style.display='none'; }
+}
+
+/* ===================== Visualizador de foto com zoom ===================== */
+function openImageViewer(src){
+  const overlay = document.createElement('div');
+  overlay.className = 'img-viewer';
+  overlay.id = 'img-viewer-overlay';
+  overlay.innerHTML = `
+    <button class="iv-close" onclick="document.getElementById('img-viewer-overlay').remove()">✕</button>
+    <img id="iv-img" src="${src}">
+    <div class="iv-hint">Pince para ampliar · duplo toque para zoom · arraste para mover</div>`;
+  document.body.appendChild(overlay);
+
+  const img = document.getElementById('iv-img');
+  let scale = 1, panX = 0, panY = 0;
+  let lastTapTime = 0;
+  let pinchStartDist = null, pinchStartScale = 1;
+  let dragging = false, dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+
+  function applyTransform(){
+    img.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  }
+  function clampPan(){
+    const maxPan = 400 * scale;
+    panX = Math.max(-maxPan, Math.min(maxPan, panX));
+    panY = Math.max(-maxPan, Math.min(maxPan, panY));
+  }
+  function dist(t1, t2){
+    return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+  }
+  function resetZoom(){
+    scale = 1; panX = 0; panY = 0; applyTransform();
+  }
+  function toggleDoubleTapZoom(x, y){
+    if(scale > 1){
+      resetZoom();
+    } else {
+      scale = 2.5; applyTransform();
+    }
+  }
+
+  overlay.addEventListener('touchstart', (e)=>{
+    if(e.touches.length === 2){
+      pinchStartDist = dist(e.touches[0], e.touches[1]);
+      pinchStartScale = scale;
+    } else if(e.touches.length === 1){
+      const now = Date.now();
+      if(now - lastTapTime < 300){
+        toggleDoubleTapZoom();
+      }
+      lastTapTime = now;
+      dragging = true;
+      dragStartX = e.touches[0].clientX;
+      dragStartY = e.touches[0].clientY;
+      panStartX = panX; panStartY = panY;
+    }
+  }, {passive:true});
+
+  overlay.addEventListener('touchmove', (e)=>{
+    if(e.touches.length === 2 && pinchStartDist){
+      e.preventDefault();
+      const newDist = dist(e.touches[0], e.touches[1]);
+      scale = Math.max(1, Math.min(5, pinchStartScale * (newDist / pinchStartDist)));
+      applyTransform();
+    } else if(e.touches.length === 1 && dragging && scale > 1){
+      e.preventDefault();
+      panX = panStartX + (e.touches[0].clientX - dragStartX);
+      panY = panStartY + (e.touches[0].clientY - dragStartY);
+      clampPan();
+      applyTransform();
+    }
+  }, {passive:false});
+
+  overlay.addEventListener('touchend', (e)=>{
+    if(e.touches.length === 0){ dragging = false; pinchStartDist = null; }
+  });
+
+  // Desktop fallback: double-click to zoom, drag with mouse
+  img.addEventListener('dblclick', ()=> toggleDoubleTapZoom());
+  img.addEventListener('mousedown', (e)=>{
+    if(scale <= 1) return;
+    dragging = true; dragStartX = e.clientX; dragStartY = e.clientY; panStartX = panX; panStartY = panY;
+  });
+  window.addEventListener('mousemove', (e)=>{
+    if(dragging && scale > 1 && document.getElementById('img-viewer-overlay')){
+      panX = panStartX + (e.clientX - dragStartX);
+      panY = panStartY + (e.clientY - dragStartY);
+      clampPan(); applyTransform();
+    }
+  });
+  window.addEventListener('mouseup', ()=>{ dragging = false; });
+
+  overlay.addEventListener('click', (e)=>{
+    if(e.target === overlay) overlay.remove();
+  });
+}
+
+/* ===================== Backup (exportar / importar) ===================== */
+function pad2(n){ return String(n).padStart(2,'0'); }
+
+function exportarBackup(){
+  if(registros.length === 0){
+    showToast('Não há registros para exportar');
+    return;
+  }
+  const payload = {
+    app: 'diario-de-obra',
+    versao: 1,
+    exportadoEm: new Date().toISOString(),
+    totalRegistros: registros.length,
+    registros: registros
+  };
+  const json = JSON.stringify(payload);
+  const blob = new Blob([json], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const now = new Date();
+  const nomeArquivo = `diario-obra-backup-${now.getFullYear()}${pad2(now.getMonth()+1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}.json`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeArquivo;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=> URL.revokeObjectURL(url), 4000);
+  showToast(`Backup gerado: ${registros.length} registro(s)`);
+}
+
+document.getElementById('file-import-backup').addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const lista = Array.isArray(data) ? data : data.registros;
+    if(!Array.isArray(lista)) throw new Error('formato inválido');
+
+    const novos = lista.filter(r => !registros.some(ex => ex.id === r.id)).length;
+    const existentes = lista.length - novos;
+    let msg = `Este backup tem ${lista.length} registro(s): ${novos} novo(s)`;
+    if(existentes > 0) msg += `, ${existentes} já existente(s) que serão SUBSTITUÍDOS pela versão do backup`;
+    msg += '. Continuar?';
+    if(!confirm(msg)) return;
+
+    for(const r of lista){
+      await dbPut(r);
+      const idx = registros.findIndex(ex => ex.id === r.id);
+      if(idx >= 0) registros[idx] = r;
+      else registros.push(r);
+    }
+    showToast(`Backup importado: ${lista.length} registro(s)`);
+    renderLista();
+    atualizarBadgePendencias();
+  } catch(err){
+    alert('Não foi possível ler esse arquivo de backup. Verifique se é um arquivo .json exportado por este app.');
+  }
+});
+
+/* ===================== Toast ===================== */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+/* ===================== Init ===================== */
+(async function init(){
+  await openDB();
+  registros = await dbAll();
+  document.getElementById('app-sub').textContent = 'tire as duas fotos e preencha os dados';
+  toggleEntrega();
+  atualizarBadgePendencias();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
